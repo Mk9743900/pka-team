@@ -1,0 +1,17 @@
+{
+  "name": "pka-team",
+  "version": "1.1.0",
+  "description": "CEO office for Claude Code: a Plan Manager routes work to service or product tracks, agents are hired per phase, the CEO approves every step, agents talk on a team channel, every run is token/time estimated and tracked, and projects can be handed over to other teams or AI tools.",
+  "author": {
+    "name": "Mohammed Israhar"
+  },
+  "license": "MIT",
+  "keywords": [
+    "pka",
+    "knowledge",
+    "agents",
+    "inbox",
+    "sqlite",
+    "orchestrator"
+  ]
+}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My PKA</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a65;
+    --line: #e4e2db; --accent: #2f5d50; --accent-soft: #e3eee9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151614; --panel: #1e201d; --ink: #ecebe6; --muted: #9a9890;
+            --line: #2e302c; --accent: #7fbfa8; --accent-soft: #23302b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { padding: 28px 32px 8px; display: flex; flex-wrap: wrap; gap: 16px;
+           align-items: end; justify-content: space-between; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  input[type=search] { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px;
+         background: var(--panel); color: var(--ink); width: min(360px, 100%); font: inherit; }
+  nav { display: flex; gap: 4px; padding: 12px 32px; flex-wrap: wrap; }
+  nav button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px;
+         border-radius: 8px; font: inherit; cursor: pointer; }
+  nav button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  main { padding: 8px 32px 48px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .tile b { display: block; font-size: 28px; letter-spacing: -0.02em; }
+  .tile span { color: var(--muted); font-size: 13px; }
+  .bars { margin-top: 20px; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 12px; padding: 16px; }
+  .bar { display: grid; grid-template-columns: 140px 1fr 40px; gap: 10px; align-items: center;
+         margin: 6px 0; font-size: 13px; }
+  .bar i { display: block; height: 10px; border-radius: 5px; background: var(--accent); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 15px; }
+  .card p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .chip { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px;
+          background: var(--accent-soft); color: var(--accent); margin: 6px 4px 0 0; }
+  .warn { background: #fbeee0; color: #9a4b00; }
+  @media (prefers-color-scheme: dark) { .warn { background: #3a2a18; color: #f0b072; } }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .msg { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 0;
+         border-bottom: 1px solid var(--line); font-size: 14px; }
+  .msg small { color: var(--muted); display: block; }
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+  h2 { font-size: 15px; margin: 24px 0 10px; color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>My Knowledge Assistant</h1>
+    <div class="sub" id="gen"></div>
+  </div>
+  <input type="search" id="q" placeholder="Search everything…" aria-label="Search">
+</header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+
+<script>
+const DATA = Object.assign({items:[],contacts:[],projects:[],journal:[],log:[],team:[],messages:[],approvals:[],usage:[]},
+  /*__PKA_DATA__*/null || {});
+const TABS = [
+  ["overview","Overview"],["approvals","✋ Approvals"],["messages","💬 Channel"],["usage","🪙 Tokens"],
+  ["projects","Projects"],["items","Library"],["contacts","Contacts"],["journal","Journal"],
+  ["team","Team"],["log","Activity"]
+];
+let tab = "overview", query = "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const match = o => !query || JSON.stringify(o).toLowerCase().includes(query);
+const chips = s => (s||"").split(",").map(t=>t.trim()).filter(Boolean)
+  .map(t=>`<span class="chip">${esc(t)}</span>`).join("");
+
+document.getElementById("gen").textContent =
+  DATA.generated ? "Updated " + DATA.generated.replace("T"," ") : "No data yet — run /pka-team:dashboard";
+
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = TABS.map(([k,l]) =>
+    `<button class="${k===tab?"on":""}" data-k="${k}">${l}</button>`).join("");
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => { tab = b.dataset.k; render(); });
+}
+
+function cards(rows, fn) {
+  rows = rows.filter(match);
+  return rows.length ? `<div class="cards">${rows.map(fn).join("")}</div>`
+                     : `<div class="empty">Nothing here yet.</div>`;
+}
+
+const fmt = n => n == null ? "–" : n >= 1000 ? (n/1000).toFixed(1) + "k" : String(n);
+function usageBy(key) {
+  const g = {};
+  DATA.usage.forEach(u => { if (u.actual_tokens == null) return;
+    const k = u[key] || "(none)"; g[k] = g[k] || {tasks:0, tok:0, min:0, est:0, estAct:0};
+    g[k].tasks++; g[k].tok += u.actual_tokens; g[k].min += u.actual_minutes || 0;
+    if (u.est_tokens) { g[k].est += u.est_tokens; g[k].estAct += u.actual_tokens; } });
+  return Object.entries(g).sort((a,b) => b[1].tok - a[1].tok);
+}
+const acc = r => r.est ? Math.max(0, Math.round(100 - Math.abs(r.estAct - r.est) / r.est * 100)) + "%" : "–";
+function usageView() {
+  const rows = DATA.usage.filter(match);
+  if (!rows.length) return `<div class="empty">No token data yet. Every agent run is tracked automatically.</div>`;
+  const table = (key, label) => `<table><tr><th>${label}</th><th class="n">Tasks</th><th class="n">Tokens</th>
+    <th class="n">Minutes</th><th class="n">Estimate accuracy</th></tr>${usageBy(key).map(([k,r]) =>
+    `<tr><td>${esc(k)}</td><td class="n">${r.tasks}</td><td class="n">${fmt(r.tok)}</td>
+     <td class="n">${r.min.toFixed(1)}</td><td class="n">${acc(r)}</td></tr>`).join("")}</table>`;
+  const recent = `<table><tr><th>Agent</th><th>Task</th><th class="n">Est.</th><th class="n">Actual</th>
+    <th class="n">Min (est/act)</th><th>Status</th></tr>${rows.slice(0,30).map(u => {
+      const over = u.actual_tokens && u.est_tokens && u.actual_tokens > 2*u.est_tokens;
+      return `<tr><td>${esc(u.agent)}</td><td>${esc(u.task)}</td><td class="n">${fmt(u.est_tokens)}</td>
+      <td class="n">${fmt(u.actual_tokens)}${over?' <span class="chip warn">2×+</span>':""}</td>
+      <td class="n">${u.est_minutes ?? "–"} / ${u.actual_minutes ?? "–"}</td><td>${esc(u.status)}</td></tr>`}).join("")}</table>`;
+  return `<h2>By agent</h2>${table("agent","Agent")}<h2>By project</h2>${table("project","Project")}<h2>Recent runs</h2>${recent}`;
+}
+
+function overview() {
+  const n = k => DATA[k].length;
+  const cats = {};
+  DATA.items.forEach(i => { const c = i.category || "uncategorised"; cats[c] = (cats[c]||0)+1; });
+  const max = Math.max(1, ...Object.values(cats));
+  const bars = Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v]) =>
+    `<div class="bar"><span>${esc(c)}</span><i style="width:${v/max*100}%"></i><span>${v}</span></div>`).join("");
+  const pend = DATA.approvals.filter(a => a.status === "pending").length;
+  const tok = DATA.usage.reduce((s,u) => s + (u.actual_tokens || 0), 0);
+  return `<div class="tiles">
+    <div class="tile"><b>${pend}</b><span>${pend ? '<span class="chip warn">✋ Waiting for you</span>' : "✋ Pending approvals"}</span></div>
+    <div class="tile"><b>${fmt(tok)}</b><span>🪙 Tokens used</span></div>
+    <div class="tile"><b>${n("items")}</b><span>Documents</span></div>
+    <div class="tile"><b>${n("contacts")}</b><span>Contacts</span></div>
+    <div class="tile"><b>${DATA.projects.filter(p=>(p.track||"").toLowerCase().startsWith("serv")).length}</b><span>🧾 Service projects</span></div>
+    <div class="tile"><b>${DATA.projects.filter(p=>(p.track||"").toLowerCase().startsWith("prod")).length}</b><span>📦 Product projects</span></div>
+    <div class="tile"><b>${n("journal")}</b><span>Journal entries</span></div>
+    <div class="tile"><b>${n("team")}</b><span>Team agents</span></div>
+  </div>
+  <div class="bars"><b>Documents by category</b>${bars || '<div class="empty">Drop files in inbox/ and run /pka-team:inbox</div>'}</div>
+  <h2>Recent activity</h2>
+  ${cards(DATA.log.slice(0,6), l => `<div class="card"><h3>${esc(l.agent)}</h3><p>${esc(l.task)}</p><span class="chip">${esc(l.status)}</span></div>`)}`;
+}
+
+const VIEWS = {
+  overview,
+  items: () => cards(DATA.items, i => `<div class="card"><h3>${esc(i.title)}</h3>
+    <span class="chip">${esc(i.category||"uncategorised")}</span>${i.item_date?`<span class="chip">${esc(i.item_date)}</span>`:""}
+    <p>${esc(i.summary)}</p><p>${esc(i.path)}</p>${chips(i.tags)}</div>`),
+  contacts: () => cards(DATA.contacts, c => `<div class="card"><h3>${esc(c.name)}</h3>
+    <p>${esc(c.role)}</p><p>${esc(c.email)} ${esc(c.phone)}</p><p>${esc(c.notes)}</p></div>`),
+  projects: () => cards(DATA.projects, p => `<div class="card"><h3>${esc(p.name)}</h3>
+    ${p.track?`<span class="chip">${p.track.toLowerCase().startsWith("serv")?"🧾":p.track.toLowerCase().startsWith("prod")?"📦":"🔀"} ${esc(p.track)}</span>`:""}
+    <span class="chip">${esc(p.status)}</span>${p.phase?`<span class="chip">${esc(p.phase)}</span>`:""}
+    ${p.client?`<p><b>Client:</b> ${esc(p.client)}</p>`:""}<p>${esc(p.goal)}</p><p>${esc(p.plan_path)}</p></div>`),
+  journal: () => cards(DATA.journal, j => `<div class="card"><h3>${esc(j.entry_date)}</h3>
+    <p>${esc(j.text)}</p>${chips(j.tags)}</div>`),
+  approvals: () => cards(DATA.approvals, p => `<div class="card"><h3>#${p.id} ${esc(p.step)}</h3>
+    <span class="chip ${p.status==="pending"?"warn":""}">${esc(p.status)}</span>${p.project?`<span class="chip">${esc(p.project)}</span>`:""}
+    ${p.est_cost?`<span class="chip">🔮 ${esc(p.est_cost)}</span>`:""}<p>${esc(p.details)}</p>
+    <p>Asked by ${esc(p.requested_by)} · ${esc(p.requested_at)}</p>${p.ceo_note?`<p><b>CEO:</b> ${esc(p.ceo_note)}</p>`:""}
+    ${p.status==="pending"?`<p>Decide in Claude Code: <code>/pka-team:approvals</code></p>`:""}</div>`),
+  messages: () => { const m = DATA.messages.filter(match);
+    return m.length ? m.map(x => `<div class="msg"><div><b>${esc(x.from_agent)}</b> → ${esc(x.to_agent)}
+      <small>${esc(x.at)}</small></div><div><span class="chip">${esc(x.kind)}</span>${x.project?`<span class="chip">${esc(x.project)}</span>`:""}
+      <div>${esc(x.text)}</div></div></div>`).join("") : `<div class="empty">No messages yet.</div>`; },
+  usage: usageView,
+  team: () => cards(DATA.team, t => `<div class="card"><h3>${esc(t.name)}</h3><p>${esc(t.description)}</p></div>`),
+  log: () => cards(DATA.log, l => `<div class="card"><h3>${esc(l.agent)}</h3>
+    <p>${esc(l.task)}</p><span class="chip">${esc(l.status)}</span><span class="chip">${esc(l.at)}</span></div>`)
+};
+
+function render() { renderTabs(); document.getElementById("view").innerHTML = VIEWS[tab](); }
+document.getElementById("q").oninput = e => { query = e.target.value.toLowerCase().trim();
+  if (query && tab === "overview") tab = "items"; render(); };
+render();
+</script>
+</body>
+</html>

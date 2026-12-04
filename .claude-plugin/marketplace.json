@@ -1,0 +1,16 @@
+{
+  "name": "pka-marketplace",
+  "owner": {
+    "name": "Mohammed Israhar"
+  },
+  "metadata": {
+    "description": "Mohammed's personal plugins: the PKA CEO-office team."
+  },
+  "plugins": [
+    {
+      "name": "pka-team",
+      "source": "./pka-team",
+      "description": "Personal Knowledge Assistant: a manager agent that splits work across hired specialist agents, plus an inbox folder that sorts and indexes your files automatically."
+    }
+  ]
+}
