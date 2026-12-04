@@ -20,28 +20,17 @@ It works on **macOS and Windows**. The only thing it needs is **Python 3** (noth
 
 ---
 
-## 1. Install (one time)
+## 1. Install (one time per computer)
 
-### Step A: Unzip
-Unzip `pka-marketplace.zip` somewhere permanent, for example:
-- Mac: `~/Plugins/pka-marketplace`
-- Windows: `C:\Users\<you>\Plugins\pka-marketplace`
+**Easiest:** run the setup script. It checks Git, Python and Claude Code, then installs the plugin.
+See **[SETUP.md](SETUP.md)** for step-by-step Mac 🍎 and Windows 🪟 instructions.
 
-### Step B: Check Python
-- Mac: open Terminal, type `python3 --version`
-- Windows: open PowerShell, type `python --version`
-  (if it's missing, install it from python.org and tick **"Add python.exe to PATH"**)
-
-### Step C: Add the plugin to Claude Code
-Start Claude Code (`claude`) anywhere, then type:
-
+**Manual:** inside Claude Code, type:
 ```
-/plugin marketplace add ~/Plugins/pka-marketplace
+/plugin marketplace add Mk9743900/pka-team
 /plugin install pka-team@pka-marketplace
 ```
-On Windows, use your real path in the first line, e.g. `C:\Users\<you>\Plugins\pka-marketplace`.
-
-Restart Claude Code. Type `/pka-team:` and you should see the commands.
+Then restart Claude Code. Type `/pka-team:` and you should see the commands.
 
 ---
 
