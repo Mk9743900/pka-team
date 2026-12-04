@@ -93,7 +93,7 @@ file can get corrupted if both write at once.
 - **Agents are plain text files** in `.claude/agents/`. Open one and edit it like a job description.
 - **New hires need a restart** of Claude Code (or `/agents`) before they can be used.
 - **Token numbers:** agents can't measure themselves while they run. Max copies the real numbers that
-  Claude Code shows when each agent finishes (`Done · N tool uses · X tokens · Ys`) into the tracker.
+  Claude Code shows when each agent finishes (`Done · N tool uses · X tokens · 1m 34s`) into the tracker.
 - **Switching AI tools:** `AGENTS.md` in your PKA folder lets Codex, Antigravity or Gemini run the same office.
   The database helper is plain Python, so it works with any tool.
 - **Only Max can call agents** (a Claude Code rule). The chain of command in each plan tells Max

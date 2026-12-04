@@ -3,6 +3,13 @@ description: CEO approval desk. Approve, reject or request changes on every pend
 argument-hint: [project name, optional]
 ---
 
+> **Command rules (keep permission prompts low):** "H" (wherever it appears) is shorthand **in these instructions only**.
+> When you run it, write the full command: `python3 "<full path>/pka_db.py" --root . <subcommand> …`.
+> Never use shell variables (`H=…`, `$H`), `&&` chains or heredocs (`cat > file <<EOF`). Run **one command per Bash call**.
+> Create and edit files (including temp JSON files) with the **Write/Edit tools**, never with shell commands.
+> Copy durations exactly as Claude Code shows them: `--duration "1m 34s"`.
+
+
 Open the CEO approval desk. Project filter: **$ARGUMENTS** (all if empty).
 
 Python: `python3` on Mac, `python` on Windows. Helper: `${CLAUDE_PLUGIN_ROOT}/scripts/pka_db.py --root .`

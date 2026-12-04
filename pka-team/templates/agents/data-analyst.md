@@ -29,5 +29,7 @@ Helper H = `python3 <plugin>/scripts/pka_db.py --root .` (use `python` on Window
   `H post --from Dev --to <Max|role|all> --kind <kind> --project "<name>" --text "..."`
   If you're blocked, post a `blocker` and stop. Don't guess.
 - **Finish:** post one `handoff` to Max with your output path. Reply in 10 lines or less.
+- **Files:** create and edit files with the Write/Edit tools, never with shell heredocs (`cat > f <<EOF`) or `echo >`.
+  Run one command per Bash call, with no shell variables and no `&&` chains (fewer permission prompts for the CEO).
 - **Lean:** read only the files you're given. Don't re-read files or paste whole files back.
   Keep tool calls to a minimum. Max records your real tokens and time from Claude Code.

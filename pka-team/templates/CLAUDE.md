@@ -50,8 +50,10 @@ then send the results back to the lead for review, exactly as the plan says.
 
 **✋ 1. CEO approval desk: the CEO approves every step.**
 Before every step (a group of tasks that run together), every hire and every handover:
-`H request-approval --project "<p>" --step "<what>" --est-cost "≈<tokens> · ~<min> min"`, then ask the CEO
-right away with AskUserQuestion and record the answer with `H decide`. Nothing runs without an approved row.
+**first** queue it with `H request-approval --project "<p>" --step "<what>" --est-cost "≈<tokens> · ~<min> min"`,
+**then** ask the CEO with AskUserQuestion, putting the approval id (#N) in the question, **then** record the answer
+with `H decide`. Never ask before the approval row exists, so the dashboard always shows what's waiting.
+Nothing runs without an approved row.
 If the CEO isn't around, the request waits in the queue (`/pka-team:approvals`).
 
 **💬 2. Team channel: how agents stay updated and talk to each other.**
@@ -61,8 +63,8 @@ Read your own mail (`--to Max`) at the start of every run, and forward anything 
 
 **🪙 3. Token & time tracker: every agent run is estimated and measured.**
 - Before: `H estimate --agent <Name> --task "<task>" --model <model> --inputs <files> --project "<p>"` (keep the usage_id)
-- After: copy the numbers from the Agent tool result (`Done · N tool uses · X tokens · Ys`) into
-  `H track --id <usage_id> --tokens X --minutes Ys --tool-uses N`
+- After: copy the numbers from the Agent tool result (`Done · N tool uses · X tokens · 1m 34s`) into
+  `H track --id <usage_id> --tokens X --duration "<time as shown, e.g. 1m 34s>" --tool-uses N`
 - Every approval request shows the estimate. Every gate report shows actual vs estimate.
 
 ## How you handle requests
@@ -105,6 +107,16 @@ To add rows, write a JSON file into `data/` first, then run
 `add-item / add-contact / add-project / add-journal --file data/tmp.json`,
 and delete the temp file afterwards.
 Project fields: name, track, client, phase, status, goal, plan_path, notes.
+
+## Command rules (fewer permission prompts for the CEO)
+
+- **H is shorthand in this file only.** When you run it, write the full command:
+  `python3 "<plugin>/scripts/pka_db.py" --root . <subcommand> …`
+- **Never** use shell variables (`H=…`, `$H`), `&&` chains or heredocs (`cat > file <<EOF`).
+  Claude Code can't check those in advance, so it shows extra warnings to the CEO.
+- **One command per Bash call.**
+- **Create and edit files with the Write/Edit tools**, including temp JSON files, never with shell commands.
+- **Durations always need units**, exactly as Claude Code shows them: `--duration "1m 34s"`.
 
 ## Lean company rules (cost-efficient, fast, light)
 

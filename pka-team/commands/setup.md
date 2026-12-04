@@ -2,6 +2,13 @@
 description: Turn the current (empty) folder into your CEO office and Personal Knowledge Assistant, with folders, database, company manual and starter team
 ---
 
+> **Command rules (keep permission prompts low):** "H" (wherever it appears) is shorthand **in these instructions only**.
+> When you run it, write the full command: `python3 "<full path>/pka_db.py" --root . <subcommand> …`.
+> Never use shell variables (`H=…`, `$H`), `&&` chains or heredocs (`cat > file <<EOF`). Run **one command per Bash call**.
+> Create and edit files (including temp JSON files) with the **Write/Edit tools**, never with shell commands.
+> Copy durations exactly as Claude Code shows them: `--duration "1m 34s"`.
+
+
 Set up a Personal Knowledge Assistant in the **current working directory**.
 
 The plugin's files are in: `${CLAUDE_PLUGIN_ROOT}`
@@ -11,7 +18,7 @@ Do these steps in order and tell the CEO what you're doing in one short line per
 1. **Check the folder.** If it already has a `CLAUDE.md` or `data/pka.db`, don't overwrite anything.
    Say the PKA already exists, and only add whatever is missing.
 2. **Find Python.** Run `python3 --version`. If that fails, run `python --version` (Windows).
-   Remember which one works and use it from here on. If neither works, stop and tell the CEO
+   Remember which one works and use it from here on (as a plain word in each command, not a shell variable). If neither works, stop and tell the CEO
    to install Python from python.org (on Windows, tick "Add python.exe to PATH").
 3. **Create folders and the database:**
    `<python> "${CLAUDE_PLUGIN_ROOT}/scripts/pka_db.py" --root . init`
@@ -25,9 +32,22 @@ Do these steps in order and tell the CEO what you're doing in one short line per
    and `python3` with whichever Python command works on this machine.
 5. **Add the starter team.** Copy every file in `${CLAUDE_PLUGIN_ROOT}/templates/agents/` into
    `./.claude/agents/`, skipping any that already exist.
-6. **Build the first dashboard:**
+6. **Quiet the permission prompts for the helper (safe, scoped):** create or merge `./.claude/settings.json`
+   with the **Write/Edit tool**, so it contains these allow rules (keep any rules that are already there):
+   ```json
+   { "permissions": { "allow": [
+       "Bash(python3 *pka-team*/scripts/pka_db.py *)",
+       "Bash(python *pka-team*\\scripts\\pka_db.py *)",
+       "Bash(python *pka-team*/scripts/pka_db.py *)"
+   ] } }
+   ```
+   They only allow the plugin's own database helper, nothing else.
+7. **Upgrade an older PKA:** if `./CLAUDE.md` exists but has no `## Command rules` section, copy that section
+   (and the updated "✋ 1. CEO approval desk" paragraph) from `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE.md` into it,
+   with `<plugin>` replaced by `${CLAUDE_PLUGIN_ROOT}`. Leave the CEO's own edits untouched.
+8. **Build the first dashboard:**
    `<python> "${CLAUDE_PLUGIN_ROOT}/scripts/pka_db.py" --root . dashboard`
-7. **Finish** by showing the CEO this tree and the next steps:
+9. **Finish** by showing the CEO this tree and the next steps:
 
 ```
 ✅ Your CEO office is ready

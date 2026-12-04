@@ -8,6 +8,12 @@ Run the next phase of the project: **$ARGUMENTS**
 If that's empty, list the projects in `projects/` with their status and ask the CEO which one.
 
 Python: `python3` on Mac, `python` on Windows. Helper (H): `${CLAUDE_PLUGIN_ROOT}/scripts/pka_db.py --root .`
+
+> **Command rules (keep permission prompts low):** "H" (wherever it appears) is shorthand **in these instructions only**.
+> When you run it, write the full command: `python3 "<full path>/pka_db.py" --root . <subcommand> …`.
+> Never use shell variables (`H=…`, `$H`), `&&` chains or heredocs (`cat > file <<EOF`). Run **one command per Bash call**.
+> Create and edit files (including temp JSON files) with the **Write/Edit tools**, never with shell commands.
+> Copy durations exactly as Claude Code shows them: `--duration "1m 34s"`.
 Follow the **lean rules** in CLAUDE.md the whole time.
 
 ## 0. Prepare
@@ -34,7 +40,7 @@ Keep each `usage_id`. Add the estimates up for the step.
 ```
 H request-approval --project "<name>" --step "<Phase X> step <n>: <task ids + titles>" --details "<owners → outputs>" --est-cost "≈<sum> tokens · ~<max minutes> min"
 ```
-Then ask the CEO right away with **AskUserQuestion** (Approve / Reject / Request changes),
+Only after that row exists, ask the CEO with **AskUserQuestion** (Approve / Reject / Request changes), quoting its id (#N),
 record it with `H decide --id <id> --status …`, and only continue if it's approved.
 If the CEO isn't answering, stop here. The request stays in the queue for `/pka-team:approvals`.
 
@@ -46,9 +52,9 @@ path, and this line: *"When done, post a ≤2-line handoff to Max on the team ch
 review **only the output file** and post a `review` message. Allow one revision at most, then accept it or flag it.
 
 **e. Track** every agent run (task and review runs) from the Agent tool result line
-`Done (N tool uses · X tokens · Ys)`:
-`H track --id <usage_id> --tokens X --minutes Ys --tool-uses N`
-(for review or revision runs that had no estimate: `H track --agent "<Name>" --task "review <id>" --tokens X --minutes Ys --project "<name>"`).
+`Done (N tool uses · X tokens · 1m 34s)`:
+`H track --id <usage_id> --tokens X --duration "<time as shown, e.g. 1m 34s>" --tool-uses N`
+(for review or revision runs that had no estimate: `H track --agent "<Name>" --task "review <id>" --tokens X --duration "<time as shown, e.g. 1m 34s>" --project "<name>"`).
 
 **f. Record:** tick the tasks in plan.md, and run `H log --agent "<Name>" --task "<id title>" --project "<name>"` for each.
 

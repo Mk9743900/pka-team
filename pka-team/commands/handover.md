@@ -3,6 +3,13 @@ description: Package a project so another company, team or AI tool (Codex, Antig
 argument-hint: <project name or slug> [to whom]
 ---
 
+> **Command rules (keep permission prompts low):** "H" (wherever it appears) is shorthand **in these instructions only**.
+> When you run it, write the full command: `python3 "<full path>/pka_db.py" --root . <subcommand> …`.
+> Never use shell variables (`H=…`, `$H`), `&&` chains or heredocs (`cat > file <<EOF`). Run **one command per Bash call**.
+> Create and edit files (including temp JSON files) with the **Write/Edit tools**, never with shell commands.
+> Copy durations exactly as Claude Code shows them: `--duration "1m 34s"`.
+
+
 Hand over the project: **$ARGUMENTS**
 
 If that's empty, list the folders in `projects/` and ask which one, and who it's going to.

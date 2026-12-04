@@ -34,6 +34,18 @@ Then restart Claude Code. Type `/pka-team:` and you should see the commands.
 
 ---
 
+## Updating
+
+Run the setup script again, or in a normal Terminal:
+```
+claude plugin marketplace update pka-marketplace
+claude plugin update pka-team@pka-marketplace
+```
+Then restart Claude Code in your PKA folder and run `/pka-team:setup` once. It only adds what's new and never
+overwrites your files.
+
+---
+
 ## 2. Create your CEO office
 
 ```

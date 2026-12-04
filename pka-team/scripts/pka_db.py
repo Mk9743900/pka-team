@@ -26,7 +26,7 @@ Commands
   decide       --id N --status approved|rejected|changes [--note "..."]
   export-project --slug S       zip a project for handover
   estimate     --agent A --task T [--model haiku|sonnet|opus] [--inputs f1 f2] [--project P]
-  track        --id N --tokens 18.4k --minutes 1m40s [--tool-uses 12]
+  track        --id N --tokens 18.4k --duration "1m 40s" [--tool-uses 12]
   usage-report [--by agent|project] [--project P]
   dashboard                    write <root>/dashboard.html (open in a browser)
 
@@ -513,10 +513,26 @@ def _parse_minutes(v):
     return round(float(v.replace("min", "")), 2)
 
 
+def _parse_duration(v):
+    """'1m 34s' / '94s' / '2m' / '1h 5m' -> minutes. A bare number is refused,
+    so seconds can never be mistaken for minutes again."""
+    import re
+    v = str(v).lower().strip()
+    parts = re.findall(r"([\d.]+)\s*(h|m|s)", v)
+    if not parts or re.sub(r"[\d.\s]*(h|m|s)", "", v).strip():
+        out({"ok": False, "error": f"duration '{v}' needs units, e.g. '94s' or '1m 34s'"})
+        sys.exit(1)
+    mult = {"h": 60, "m": 1, "s": 1 / 60}
+    return round(sum(float(n) * mult[u] for n, u in parts), 2)
+
+
 def cmd_track(a):
     con = connect(a.root)
     tok = _parse_tokens(a.tokens)
-    mins = _parse_minutes(a.minutes) if a.minutes else None
+    if a.duration:
+        mins = _parse_duration(a.duration)
+    else:
+        mins = _parse_minutes(a.minutes) if a.minutes else None
     if a.id:
         cur = con.execute(
             "UPDATE usage SET actual_tokens = ?, actual_minutes = ?, tool_uses = ?, "
@@ -703,7 +719,8 @@ def main():
     s = sub.add_parser("track", help="record actual tokens + time after a task")
     s.add_argument("--id", type=int, help="usage_id returned by estimate")
     s.add_argument("--tokens", required=True, help="e.g. 18400 or 18.4k")
-    s.add_argument("--minutes", help="e.g. 1.5, 90s or 1m40s")
+    s.add_argument("--duration", help='as Claude Code shows it, e.g. "1m 34s" or "94s"')
+    s.add_argument("--minutes", help="(older) plain minutes, e.g. 1.5; prefer --duration")
     s.add_argument("--tool-uses", dest="tool_uses", type=int)
     s.add_argument("--agent")
     s.add_argument("--task")

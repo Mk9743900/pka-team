@@ -3,6 +3,13 @@ description: Search your PKA, covering documents, contacts, projects and journal
 argument-hint: <what to look for>
 ---
 
+> **Command rules (keep permission prompts low):** "H" (wherever it appears) is shorthand **in these instructions only**.
+> When you run it, write the full command: `python3 "<full path>/pka_db.py" --root . <subcommand> …`.
+> Never use shell variables (`H=…`, `$H`), `&&` chains or heredocs (`cat > file <<EOF`). Run **one command per Bash call**.
+> Create and edit files (including temp JSON files) with the **Write/Edit tools**, never with shell commands.
+> Copy durations exactly as Claude Code shows them: `--duration "1m 34s"`.
+
+
 Search for: **$ARGUMENTS**
 
 1. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/pka_db.py" --root . search --query "<key word>"`

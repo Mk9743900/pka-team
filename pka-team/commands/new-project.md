@@ -11,16 +11,23 @@ If that's empty, ask in one short question: *"What's the project: a client deal 
 
 Python: `python3` on Mac, `python` on Windows. Helper (H): `${CLAUDE_PLUGIN_ROOT}/scripts/pka_db.py --root .`
 
+> **Command rules (keep permission prompts low):** "H" (wherever it appears) is shorthand **in these instructions only**.
+> When you run it, write the full command: `python3 "<full path>/pka_db.py" --root . <subcommand> …`.
+> Never use shell variables (`H=…`, `$H`), `&&` chains or heredocs (`cat > file <<EOF`). Run **one command per Bash call**.
+> Create and edit files (including temp JSON files) with the **Write/Edit tools**, never with shell commands.
+> Copy durations exactly as Claude Code shows them: `--duration "1m 34s"`.
+
 1. **Estimate, then plan.** Run `H estimate --agent Kabir --task "Plan <name>" --model sonnet --project "<name>"`
    (keep the usage_id). Then hand the brief to **pka-team:plan-manager** (Kabir) with the Agent tool and tell
    him the helper path. When he finishes, record his real usage from the Agent result
-   (`Done · N tool uses · X tokens · Ys`): `H track --id <usage_id> --tokens X --minutes Ys --tool-uses N`.
+   (`Done · N tool uses · X tokens · 1m 34s`): `H track --id <usage_id> --tokens X --duration "<time as shown, e.g. 1m 34s>" --tool-uses N`.
 2. **If Kabir returns questions,** ask the CEO (use AskUserQuestion when the answers are choices) and send the answers back.
-3. **Record the project:** write `data/_project.json` (name, track, client, phase "Phase 1",
+3. **Record the project:** create `data/_project.json` with the **Write tool** (name, track, client, phase "Phase 1",
    status "awaiting approval", goal, plan_path), run `H add-project --file data/_project.json`, then delete the temp file.
 4. **Queue the approval** with Kabir's total estimate from the plan:
    `H request-approval --project "<name>" --step "Approve plan + hire: <roles>" --est-cost "<tokens> · <time>" --by Kabir`
-5. **Show the CEO** and ask right away with AskUserQuestion (Approve / Reject / Request changes):
+5. **Only after step 4 has succeeded**, show the CEO and ask with AskUserQuestion (Approve / Reject / Request changes).
+   Put the approval id in the question, e.g. "Approve #3: Bakery Website plan?":
 
 ```
 📋 <Project name>
