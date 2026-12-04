@@ -9,7 +9,8 @@
 #    3. Creates your PKA folder
 # ============================================================
 
-$ErrorActionPreference = "Stop"
+# "Continue": in Windows PowerShell 5.1, "Stop" can crash on harmless messages that native tools print to stderr
+$ErrorActionPreference = "Continue"
 $Repo        = "Mk9743900/pka-team"
 $Plugin      = "pka-team@pka-marketplace"
 $DefaultPKA  = Join-Path $HOME "PKA"
